@@ -1,0 +1,181 @@
+
+const messages = document.getElementById("messages");
+const input = document.getElementById("userInput");
+const form = document.getElementById("chatForm");
+const micBtn = document.getElementById("micBtn");
+const voiceStatus = document.getElementById("voiceStatus");
+const notesList = document.getElementById("notesList");
+
+const NOTES_KEY = "jarvis_notes";
+
+function addMessage(sender, text) {
+  const box = document.createElement("div");
+  box.className = "message";
+
+  const title = document.createElement("strong");
+  title.textContent = sender;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = text;
+
+  box.append(title, paragraph);
+  messages.appendChild(box);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "en-IN";
+  speech.rate = 1;
+
+  speechSynthesis.speak(speech);
+}
+
+function respond(text) {
+  addMessage("JARVIS", text);
+  speak(text);
+}
+
+function getNotes() {
+  try {
+    return JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function renderNotes() {
+  const notes = getNotes();
+  notesList.replaceChildren();
+
+  notes.forEach(note => {
+    const item = document.createElement("li");
+    item.textContent = note;
+    notesList.appendChild(item);
+  });
+}
+
+function processCommand(command) {
+  const text = command.trim();
+  const lower = text.toLowerCase();
+
+  if (!text) return;
+
+  addMessage("YOU", text);
+
+  if (lower.includes("hello") || lower === "hi") {
+    respond("Hello Sir. JARVIS is online and ready.");
+  }
+
+  else if (lower.includes("time")) {
+    respond("The current time is " +
+      new Date().toLocaleTimeString("en-IN"));
+  }
+
+  else if (lower.includes("date") || lower.includes("today")) {
+    respond("Today is " +
+      new Date().toLocaleDateString("en-IN", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      }));
+  }
+
+  else if (lower.startsWith("remember ")) {
+    const note = text.substring(9).trim();
+
+    if (!note) {
+      respond("Please tell me what to remember.");
+      return;
+    }
+
+    const notes = getNotes();
+    notes.push(note);
+
+    try {
+      localStorage.setItem(NOTES_KEY, JSON.stringify(notes));
+      renderNotes();
+      respond("Your note has been saved successfully.");
+    } catch {
+      respond("Sorry, I couldn't save that note.");
+    }
+  }
+
+  else if (lower.includes("show notes")) {
+    const notes = getNotes();
+
+    respond(notes.length
+      ? "Your saved notes are: " + notes.join(". ")
+      : "You have no saved notes.");
+  }
+
+  else if (lower.includes("help")) {
+    respond("I can tell you the time, date, save notes and read your notes.");
+  }
+
+  else {
+    respond("I'm currently in offline mode. Try asking for the time, date, or saving a note.");
+  }
+}
+
+form.addEventListener("submit", event => {
+  event.preventDefault();
+
+  processCommand(input.value);
+  input.value = "";
+});
+
+document.getElementById("clearNotes")
+  .addEventListener("click", () => {
+    if (confirm("Delete all saved notes?")) {
+      localStorage.removeItem(NOTES_KEY);
+      renderNotes();
+      respond("All notes have been cleared.");
+    }
+  });
+
+const SpeechRecognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+
+  recognition.onstart = () => {
+    voiceStatus.textContent = "Listening...";
+  };
+
+  recognition.onend = () => {
+    voiceStatus.textContent = "Tap to speak";
+  };
+
+  recognition.onresult = event => {
+    processCommand(event.results[0][0].transcript);
+  };
+
+  recognition.onerror = event => {
+    voiceStatus.textContent = "Voice error: " + event.error;
+  };
+
+  micBtn.addEventListener("click", () => {
+    try {
+      recognition.start();
+    } catch {
+      voiceStatus.textContent = "Please try again.";
+    }
+  });
+
+} else {
+  micBtn.disabled = true;
+  voiceStatus.textContent = "Voice input not supported in this browser.";
+}
+
+renderNotes();
