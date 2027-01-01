@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>JARVIS AI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="app">
+
+  <header>
+    <div class="logo">J</div>
+    <div>
+      <h1>J.A.R.V.I.S.</h1>
+      <p>PERSONAL AI ASSISTANT</p>
+    </div>
+    <span class="status">● READY</span>
+  </header>
+
+  <section class="hero">
+    <div class="orb">
+      <span>J</span>
+    </div>
+
+    <p class="eyebrow">SYSTEM INITIALIZED</p>
+    <h2>Good day, Sir.</h2>
+    <p>Your personal assistant is ready.</p>
+
+    <button id="micBtn" class="mic">🎙</button>
+    <p id="voiceStatus">Tap to speak</p>
+  </section>
+
+  <section class="chat">
+    <div id="messages">
+      <div class="message">
+        <strong>JARVIS</strong>
+        <p>Welcome! How may I assist you today?</p>
+      </div>
+    </div>
+
+    <form id="chatForm">
+      <input id="userInput" placeholder="Ask JARVIS anything..." autocomplete="off">
+      <button type="submit">➤</button>
+    </form>
+  </section>
+
+  <section class="memory">
+    <h3>PERSONAL MEMORY</h3>
+    <p>My saved notes</p>
+    <ul id="notesList"></ul>
+    <button id="clearNotes" type="button">Clear notes</button>
+  </section>
+
+  <footer>PROJECT JARVIS · VERSION 0.1</footer>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
+
